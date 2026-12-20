@@ -255,7 +255,7 @@ def main() -> None:
     cover_line("Cem Ali Akgül — 24220030048", size=12, space_after=4)
     cover_line("[Üye B Ad Soyad] — [Öğrenci Numarası]", size=12, space_after=50)
     cover_line("MERSİN ÜNİVERSİTESİ", size=12, space_after=4)
-    cover_line("[Fakülte / Enstitü / Program Adı]", size=12, space_after=44)
+    cover_line("Mühendislik Fakültesi / Bilgisayar Mühendisliği Bölümü", size=12, space_after=44)
     cover_line("Yazılım Mühendisliği (1555032)", size=12, space_after=44)
     cover_line("DERSİN ÖĞRETİM ELEMANI", size=12, space_after=16)
     cover_line("Furkan Gözükara", size=12, space_after=4)
