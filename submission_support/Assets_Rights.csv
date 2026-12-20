@@ -1,0 +1,12 @@
+Varlik_Adi,Tur,Kaynak_URL,Uretici,Lisans,Izin_Riza,Degisiklik,Yeniden_Dagitim
+"LabReserve kaynak kodu ve testleri",Kod,"https://github.com/LocalinTheEngineer/LabReserve","Grup uyeleri (Uye A + Uye B)","MIT / Ders projesi","Grup ici ortak","Ozgün proje kodu","Evet (ZIP ve acik GitHub deposu)"
+"benchmark_results.json ve uretilen grafikler",Veri/Gorsel,"Yerel calistirma ciktisi","Grup uyeleri (Uye A)","Proje ciktisi","Gerekmez","Yerel betiklerle uretildi","Evet"
+"Python 3.12.10",Yazilim,"https://www.python.org/","Python Software Foundation","PSF License","Acik lisans","Degistirilmedi","Bagimlilik (yeniden dagitilmaz, kurulur)"
+"FastAPI",Kutuphane,"https://fastapi.tiangolo.com/","Sebastián Ramírez","MIT","Acik lisans","Degistirilmedi","Bagimlilik (requirements.txt)"
+"Uvicorn",Kutuphane,"https://www.uvicorn.org/","Encode OSS","BSD-3-Clause","Acik lisans","Degistirilmedi","Bagimlilik (requirements.txt)"
+"Pydantic",Kutuphane,"https://docs.pydantic.dev/","Pydantic Services Inc.","MIT","Acik lisans","Degistirilmedi","Bagimlilik (requirements.txt)"
+"HTTPX",Kutuphane,"https://www.python-httpx.org/","Encode OSS","BSD-3-Clause","Acik lisans","Degistirilmedi","Bagimlilik (requirements.txt)"
+"Pytest",Kutuphane,"https://pytest.org/","Holger Krekel et al.","MIT","Acik lisans","Degistirilmedi","Bagimlilik (requirements.txt)"
+"Ruff",Arac,"https://docs.astral.sh/ruff/","Astral Software","MIT","Acik lisans","Degistirilmedi","Bagimlilik (requirements.txt)"
+"Matplotlib",Kutuphane,"https://matplotlib.org/","Matplotlib Development Team","PSF-based","Acik lisans","Yalnizca grafik uretiminde kullanildi","Bagimlilik"
+"SQLite 3",Veritabani,"https://www.sqlite.org/","SQLite Consortium","Public Domain","Acik lisans","Python stdlib uzerinden kullanildi","Evet (Python icinde gomulu)"
