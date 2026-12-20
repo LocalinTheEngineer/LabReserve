@@ -1,0 +1,21 @@
+{
+  "without_idempotency_key": {
+    "attempts": 10,
+    "status_counts": {
+      "201": 1,
+      "409": 9
+    },
+    "idempotent_replays": 0,
+    "reservations_created_in_db": 1,
+    "total_elapsed_ms": 85.177
+  },
+  "with_idempotency_key": {
+    "attempts": 10,
+    "status_counts": {
+      "201": 10
+    },
+    "idempotent_replays": 9,
+    "reservations_created_in_db": 1,
+    "total_elapsed_ms": 286.93
+  }
+}

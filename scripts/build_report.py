@@ -15,10 +15,12 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DOCX = ROOT / "LabReserve_Proje_Raporu_Taslak_v02.docx"
+OUT_DOCX = ROOT / "LabReserve_Proje_Raporu_Taslak_v03.docx"
 SUPPORT_DIR = ROOT / "submission_support"
 FIG_DIR = ROOT / "docs" / "figures"
 BENCH_FILE = ROOT / "data" / "benchmark_results.json"
+RETRY_FILE = ROOT / "data" / "retry_comparison.json"
+RESOURCE_FILE = ROOT / "data" / "resource_comparison.json"
 
 
 def set_cell_shading(cell, fill_hex: str) -> None:
@@ -210,6 +212,8 @@ def load_csv_rows(path: Path) -> tuple[list[str], list[list[str]]]:
 
 def main() -> None:
     bench = json.loads(BENCH_FILE.read_text(encoding="utf-8"))
+    retry = json.loads(RETRY_FILE.read_text(encoding="utf-8"))
+    resource = json.loads(RESOURCE_FILE.read_text(encoding="utf-8"))
     lat = bench["server_metrics"]["latency_ms"]
     avail = bench["server_metrics"]["availability_ratio"]
 
@@ -257,7 +261,7 @@ def main() -> None:
     cover_line("Furkan Gözükara", size=12, space_after=4)
     cover_line("2026–2027 Güz Dönemi", size=12, space_after=4)
     cover_line("Final Teslimi (Taslak)", size=12, space_after=4)
-    cover_line("Sürüm 0.2 — 20 Aralık 2026", size=12, space_after=55)
+    cover_line("Sürüm 0.3 — 20 Aralık 2026", size=12, space_after=55)
     cover_line("MERSİN", size=12, space_after=4)
     cover_line("Aralık 2026", size=12)
 
@@ -373,19 +377,28 @@ def main() -> None:
         "Tablo 2.1. İlgili çalışmaların ve teknik kaynakların karşılaştırılması",
         "Tablo 3.1. Çalışma ortamı, araç sürümleri ve kullanım rolleri",
         "Tablo 3.2. Temel işlevsel ve kalite gereksinimleri ile kabul ölçütleri",
-        "Tablo 3.3. Mimari ve tasarım alternatiflerinin karşılaştırılması",
-        "Tablo 3.4. Önceliklendirme ve 2 haftalık süreç planı",
+        "Tablo 3.3. İki haftalık yinelemeli plan, WIP sınırları ve darboğaz analizi (Hafta 4)",
+        "Tablo 3.4. Mimari ve tasarım alternatiflerinin karşılaştırılması (Hafta 5–6)",
+        "Tablo 3.5. Özellik bayrakları, teslim geçiş ölçütleri ve geri alma kararları (Hafta 10)",
+        "Tablo 3.6. Teknik borç, bakım öncelikleri ve özellik kaldırma planı (Hafta 12)",
         "Tablo 4.1. Hedefler ve doğrulanan gerçek sonuçlar",
-        "Tablo 4.2. Çift rezervasyon önleme kararının uçtan uca izlenebilirlik zinciri (Hafta 14)",
+        "Tablo 4.2. Ağ tekrarı karşılaştırması: Idempotency-Key etkisi (10 ardışık deneme)",
+        "Tablo 4.3. Görev başına yerel süre ve tepe bellek karşılaştırması (50 yineleme)",
+        "Tablo 4.4. SLI/SLO ve eyleme dönük uyarı kuralları (Hafta 11)",
+        "Tablo 4.5. Çift rezervasyon önleme kararının uçtan uca izlenebilirlik zinciri (Hafta 14)",
     ]:
         p = doc.add_paragraph(t)
         p.paragraph_format.space_after = Pt(3)
 
     add_h1(doc, "ŞEKİLLER DİZİNİ")
     for f in [
+        "Şekil 3.1. LabReserve katmanlı bileşen mimarisi (Hafta 5 ve Hafta 6)",
+        "Şekil 3.2. Rezervasyon sonlu durum makinesi (Hafta 3)",
         "Şekil 4.1. API gecikme yüzdelikleri (p50, p95, p99) ve SLO hedefi (120 istek, SQLite WAL)",
         "Şekil 4.2. Eşzamanlılık kanıtı: aynı slota yönlendirilen 20 paralel rezervasyon isteği",
         "Şekil 4.3. Yerel yük testi iş yükü dağılımı (okuma, yeni yazma ve idempotent tekrar oynatma)",
+        "Şekil 4.4. Ağ tekrarı karşılaştırması: Idempotency-Key olmadan ve varken yanıt dağılımı",
+        "Şekil 4.5. Görev başına ortalama işlem süresi (50 yineleme, yerel ASGI)",
     ]:
         p = doc.add_paragraph(f)
         p.paragraph_format.space_after = Pt(3)
@@ -609,6 +622,20 @@ def main() -> None:
         "INVALID_STATE_TRANSITION hatasıyla engellenir. Ayrıntılı Mermaid bileşen, durum ve sıra "
         "diyagramları docs/architecture_and_traceability.md dosyasında yer almaktadır.",
     )
+    if (FIG_DIR / "fig_architecture.png").exists():
+        add_figure(
+            doc,
+            FIG_DIR / "fig_architecture.png",
+            "Şekil 3.1. LabReserve katmanlı bileşen mimarisi (Hafta 5 ve Hafta 6).",
+            width_cm=15.0,
+        )
+    if (FIG_DIR / "fig_state_machine.png").exists():
+        add_figure(
+            doc,
+            FIG_DIR / "fig_state_machine.png",
+            "Şekil 3.2. Rezervasyon sonlu durum makinesi (Hafta 3).",
+            width_cm=14.0,
+        )
     add_h3(doc, "3.2.2. Süreç, planlama ve iş bölümü (Hafta 4)")
     add_p(
         doc,
@@ -617,7 +644,19 @@ def main() -> None:
         "nedeniyle aynı anda yürütülen iş miktarı (WIP) üye başına en fazla 2 görevle sınırlandırılmış; "
         "en yüksek teknik risk olan eşzamanlılık/idempotency ve şema geçişi ilk yinelemeye alınmıştır.",
     )
-    add_caption(doc, "Tablo 3.3. Mimari ve tasarım alternatiflerinin karşılaştırılması (Hafta 5–6)")
+    add_caption(doc, "Tablo 3.3. İki haftalık yinelemeli plan, WIP sınırları ve darboğaz analizi (Hafta 4)")
+    add_styled_table(
+        doc,
+        ["Dönem / Aşama", "Sorumlu", "Ana Çıktılar", "Beklenen Darboğaz / Risk ve Önlem"],
+        [
+            ["Gün 1–3 (Yineleme 1)", "Üye A", "DB, v001/v002 migration, domain/service, API, Git", "TOCTOU yarışı; ilk günde barrier testiyle doğrulandı"],
+            ["Gün 4–7 (Yineleme 2)", "Üye B", "Auth/RBAC/IDOR, web UI (4 durum), hypothesis/CI", "İki üye arası entegrasyon; ayrı branch + PR ile yönetilir"],
+            ["Gün 8–12 (Rapor)", "Üye A + B", "40+ sayfa rapor, ekran görüntüleri, CSV doğrulama", "İçerik eksikliği; Evidence_Index.csv ile haftalık takip"],
+            ["Gün 13–14 (Teslim)", "Üye A + B", "60+ dk 1080p video, ZIP paketleme, gizli pencere testi", "Bozuk bağlantı/eksik dosya; package_submission.py + kontrol"],
+        ],
+        col_widths=[3.1, 1.9, 5.4, 5.6],
+    )
+    add_caption(doc, "Tablo 3.4. Mimari ve tasarım alternatiflerinin karşılaştırılması (Hafta 5–6)")
     add_styled_table(
         doc,
         ["Karar Alanı", "Seçilen Yaklaşım", "Elenen Alternatif", "Gerekçe"],
@@ -671,6 +710,30 @@ def main() -> None:
         "kapsamında v001_initial.sql üzerine mevcut satırları bozmadan purpose ve checked_in_at "
         "alanlarını ekleyen v002_add_purpose_and_checkin.sql geçişi geliştirilmiş ve rollback "
         "koşulları docs/schema_migration_notes.md dosyasında belgelenmiştir.",
+    )
+    add_caption(doc, "Tablo 3.5. Özellik bayrakları, teslim geçiş ölçütleri ve geri alma kararları (Hafta 10)")
+    add_styled_table(
+        doc,
+        ["Mekanizma", "Mevcut Değer / Kural", "Risk Azaltma / Geri Alma (Rollback) Etkisi"],
+        [
+            ["ENABLE_AUTO_EXPIRE", "true (env değişkeni)", "Beklenmeyen süre dolumu hatasında anında false yapılır"],
+            ["ENABLE_PURPOSE_FIELD", "true (env değişkeni)", "v002 sonrası sorun çıkarsa alan yazma davranışı kapatılır"],
+            ["Geçiş ölçütü (Yerel)", "pytest 6/6 + ruff 0 hata + race 1/19", "Hatalı sürüm v0.2.0-core gibi etiketlenmeden durdurulur"],
+            ["Etiketleme", "v0.2.0-core (annotated tag)", "Test edilen kaynak kod durumu doğrudan teslim sürümüne bağlanır"],
+        ],
+        col_widths=[4.0, 4.4, 7.6],
+    )
+    add_caption(doc, "Tablo 3.6. Teknik borç, bakım öncelikleri ve özellik kaldırma planı (Hafta 12)")
+    add_styled_table(
+        doc,
+        ["Teknik Borç / Konu", "Öncelik", "Somut Etki ve Planlanan İyileştirme"],
+        [
+            ["Kimlik doğrulama eksikliği (çekirdek dal)", "Kritik", "Üye B dalında şifre hash + RBAC + IDOR koruması eklenecek"],
+            ["Tek dosyalı SQLite yazma kilidi", "Orta", "Çok sunuculu dağıtım gerekirse PostgreSQL + row-level lock geçişi"],
+            ["Süreç içi bellek içi metrikler", "Düşük", "Uygulama yeniden başlayınca sıfırlanır; Prometheus/OpenTelemetry önerilir"],
+            ["Eski alan/uç kaldırma (deprecation)", "Düşük", "Gelecekteki v2 API değişikliğinde en az 1 dönem uyarı başlığı + geri dönüş planı"],
+        ],
+        col_widths=[5.4, 2.0, 8.6],
     )
 
     add_h2(doc, "3.3. Yeniden çalıştırma ve değerlendirme yöntemi")
@@ -734,6 +797,73 @@ def main() -> None:
             "Şekil 4.3. Yerel yük testi iş yükü dağılımı (40 okuma, 40 yeni yazma, 40 idempotent tekrar oynatma).",
         )
 
+    add_caption(doc, "Tablo 4.2. Ağ tekrarı karşılaştırması: Idempotency-Key etkisi (10 ardışık deneme)")
+    add_styled_table(
+        doc,
+        ["Mod", "201 Yanıt", "409 Yanıt", "Replay Sayısı", "DB Satır Sayısı", "Toplam Süre (ms)"],
+        [
+            [
+                "Idempotency-Key YOK",
+                str(retry["without_idempotency_key"]["status_counts"].get("201", 0)),
+                str(retry["without_idempotency_key"]["status_counts"].get("409", 0)),
+                str(retry["without_idempotency_key"]["idempotent_replays"]),
+                str(retry["without_idempotency_key"]["reservations_created_in_db"]),
+                str(retry["without_idempotency_key"]["total_elapsed_ms"]),
+            ],
+            [
+                "Idempotency-Key VAR (+ backoff)",
+                str(retry["with_idempotency_key"]["status_counts"].get("201", 0)),
+                str(retry["with_idempotency_key"]["status_counts"].get("409", 0)),
+                str(retry["with_idempotency_key"]["idempotent_replays"]),
+                str(retry["with_idempotency_key"]["reservations_created_in_db"]),
+                str(retry["with_idempotency_key"]["total_elapsed_ms"]),
+            ],
+        ],
+        col_widths=[4.4, 2.0, 2.0, 2.4, 2.4, 2.8],
+    )
+    if (FIG_DIR / "fig_retry_comparison.png").exists():
+        add_figure(
+            doc,
+            FIG_DIR / "fig_retry_comparison.png",
+            "Şekil 4.4. Ağ tekrarı karşılaştırması: Idempotency-Key olmadan ve varken yanıt dağılımı.",
+        )
+
+    add_caption(doc, "Tablo 4.3. Görev başına yerel süre ve tepe bellek karşılaştırması (50 yineleme, Hafta 12)")
+    add_styled_table(
+        doc,
+        ["Görev", "Yineleme", "Toplam (ms)", "Ortalama (ms/görev)", "Tepe Python Bellek (KB)"],
+        [
+            [t["task"], str(t["iterations"]), str(t["total_ms"]), str(t["avg_ms_per_task"]), str(t["peak_memory_kb"])]
+            for t in resource["tasks"]
+        ],
+        col_widths=[5.6, 2.0, 2.5, 3.0, 2.9],
+    )
+    add_p(
+        doc,
+        "Not: GET /api/v1/resources ölçümündeki yüksek tepe bellek (1061,81 KB) ilk ASGI "
+        "ısınma (warmup) tahsisini içerir. Dayanıksız çevresel veya karbon iddialarından kaçınılmış; "
+        "yalnızca tracemalloc ile ölçülen ham yerel süre ve bellek değerleri raporlanmıştır.",
+        space_after=6,
+    )
+    if (FIG_DIR / "fig_resource_comparison.png").exists():
+        add_figure(
+            doc,
+            FIG_DIR / "fig_resource_comparison.png",
+            "Şekil 4.5. Görev başına ortalama işlem süresi (50 yineleme, yerel ASGI).",
+        )
+
+    add_caption(doc, "Tablo 4.4. SLI/SLO ve eyleme dönük uyarı kuralları (Hafta 11)")
+    add_styled_table(
+        doc,
+        ["Gösterge (SLI)", "Hedef (SLO)", "Uyarı Eşiği ve İlk Müdahale"],
+        [
+            ["Sağlıklı yanıt oranı (5xx dışı)", ">= 0,99", "< 0,99 (5 dk): X-Correlation-ID ile hata günlüğünü incele, gerekirse son commit'i geri al"],
+            ["İstek gecikmesi (p95)", "< 200 ms", "> 200 ms (5 dk): SQLite yazma kilidi/WAL boyutunu ve retry trafiğini kontrol et"],
+            ["Çakışma oranı (409)", "İzleme metriği", "Ani artışta aynı odaya aşırı istek/retry fırtınası şüphesiyle istemci backoff ayarını denetle"],
+        ],
+        col_widths=[4.4, 2.6, 9.0],
+    )
+
     add_h2(doc, "4.2. Düzeltmeler, Git çakışması ve karşılaştırmalı tartışma")
     add_p(
         doc,
@@ -761,7 +891,7 @@ def main() -> None:
         "load_test.py ile bağımsız olarak doğrulanarak submission_support/AI_Assistance.csv dosyasına "
         "işlenmiştir.",
     )
-    add_caption(doc, "Tablo 4.2. Çift rezervasyon önleme kararının uçtan uca izlenebilirlik zinciri (Hafta 14)")
+    add_caption(doc, "Tablo 4.5. Çift rezervasyon önleme kararının uçtan uca izlenebilirlik zinciri (Hafta 14)")
     add_styled_table(
         doc,
         ["Yaşam Döngüsü Aşaması", "Hafta", "Projedeki Somut Karşılık"],

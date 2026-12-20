@@ -1,0 +1,27 @@
+{
+  "environment": "Local in-process ASGI (httpx.ASGITransport) + SQLite WAL + tracemalloc",
+  "note": "No unsupported environmental/carbon claims; raw local time and peak Python heap only.",
+  "tasks": [
+    {
+      "task": "GET /api/v1/resources",
+      "iterations": 50,
+      "total_ms": 315.468,
+      "avg_ms_per_task": 6.309,
+      "peak_memory_kb": 1061.81
+    },
+    {
+      "task": "POST /api/v1/reservations (new write)",
+      "iterations": 50,
+      "total_ms": 588.114,
+      "avg_ms_per_task": 11.762,
+      "peak_memory_kb": 215.06
+    },
+    {
+      "task": "POST /api/v1/reservations (idempotent replay)",
+      "iterations": 50,
+      "total_ms": 404.777,
+      "avg_ms_per_task": 8.096,
+      "peak_memory_kb": 201.32
+    }
+  ]
+}
