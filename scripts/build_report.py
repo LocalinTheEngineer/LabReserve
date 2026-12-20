@@ -252,7 +252,7 @@ def main() -> None:
 
     cover_line("LABRESERVE: KAMPÜS ODA VE EKİPMAN REZERVASYON SİSTEMİ", size=15, bold=True, space_before=55, space_after=40)
     cover_line("DERS PROJESİ RAPORU", size=13, space_after=48)
-    cover_line("[Üye A Ad Soyad] — [Öğrenci Numarası]", size=12, space_after=4)
+    cover_line("Cem Ali Akgül — 24220030048", size=12, space_after=4)
     cover_line("[Üye B Ad Soyad] — [Öğrenci Numarası]", size=12, space_after=50)
     cover_line("MERSİN ÜNİVERSİTESİ", size=12, space_after=4)
     cover_line("[Fakülte / Enstitü / Program Adı]", size=12, space_after=44)
@@ -280,7 +280,7 @@ def main() -> None:
     )
     add_p(
         doc,
-        "Üye A ([Ad Soyad, Öğrenci No]), 20 Aralık 2026 — Çekirdek mimari, SQLite WAL ve v001->v002 şema "
+        "Cem Ali Akgül (24220030048), 20 Aralık 2026 — Çekirdek mimari, SQLite WAL ve v001->v002 şema "
         "geçişi, eşzamanlılık/idempotency servisi, gözlemlenebilirlik ve yerel yük testi.\n"
         "Üye B ([Ad Soyad, Öğrenci No]), [Tarih] — Kimlik doğrulama/RBAC/IDOR, erişilebilir web arayüzü, "
         "kapsamlı test paketi ve CI otomasyonu.",
@@ -461,7 +461,7 @@ def main() -> None:
     set_section_page_numbering(s2, fmt="decimal", start=1)
 
     p_hdr = s2.header.paragraphs[0]
-    p_hdr.text = "[Üye A / Üye B] | Ders Projesi | Mersin Üniversitesi | 2026–2027"
+    p_hdr.text = "Cem Ali Akgül / [Üye B Ad Soyad] | Ders Projesi | Mersin Üniversitesi | 2026–2027"
     p_hdr.alignment = WD_ALIGN_PARAGRAPH.LEFT
     for r in p_hdr.runs:
         r.font.name = "Times New Roman"
