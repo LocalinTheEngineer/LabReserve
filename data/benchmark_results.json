@@ -1,0 +1,36 @@
+{
+  "workload_requests": 120,
+  "status_counts": {
+    "200": 40,
+    "201": 80
+  },
+  "server_metrics": {
+    "total_requests": 120,
+    "successful_requests": 120,
+    "server_errors": 0,
+    "client_errors": 0,
+    "availability_ratio": 1.0,
+    "latency_ms": {
+      "p50": 1.423,
+      "p95": 4.188,
+      "p99": 5.978
+    },
+    "status_counts": {
+      "200": 40,
+      "201": 80
+    },
+    "route_counts": {
+      "GET /api/v1/resources": 40,
+      "POST /api/v1/reservations": 80
+    },
+    "domain_events": {
+      "reservation_conflicts": 0,
+      "idempotent_replays": 40
+    },
+    "slo_targets": {
+      "availability_ratio_min": 0.99,
+      "p95_latency_ms_max": 200.0
+    }
+  },
+  "environment": "Local in-process ASGI (httpx.ASGITransport) + SQLite WAL"
+}
