@@ -1,0 +1,9 @@
+﻿*   d355830 (HEAD -> main, tag: v0.2.0-core) merge: resolve active reservation cap conflict between fair-use and exam-week branches
+|\  
+| * c6d13d9 (feat/policy-defaults) feat(policy): tighten default active reservation limit to 2
+* | 1401f50 feat(policy): allow up to 4 active reservations during exam weeks
+|/  
+* 51dbfaf test(reliability): add core tests, concurrency proof, and load benchmark results
+* d783a72 feat(core): add reservation domain rules, idempotency, and FastAPI endpoints
+* d481442 feat(db): add SQLite WAL layer, v001/v002 migrations, and seed data
+* e307af9 chore: initialize project structure, config, and clock abstraction
