@@ -20,8 +20,8 @@ def _env_bool(name: str, default: bool = False) -> bool:
 class Settings:
     app_name: str = "LabReserve"
     db_path: Path = Path(os.getenv("LABRESERVE_DB_PATH", str(BASE_DIR / "data" / "labreserve.db")))
-    max_active_reservations_per_user: int = int(
-        os.getenv("LABRESERVE_MAX_ACTIVE_PER_USER", "3")
+    max_active_reservations_per_user: int = int(  # Exam-week cap
+        os.getenv("LABRESERVE_MAX_ACTIVE_PER_USER", "4")
     )
     max_reservation_duration_minutes: int = int(
         os.getenv("LABRESERVE_MAX_DURATION_MINUTES", "240")
