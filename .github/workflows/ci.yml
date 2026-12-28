@@ -1,0 +1,36 @@
+name: LabReserve CI
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  lint-and-test:
+    name: Ruff Lint & Pytest Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Ruff lint check
+        run: ruff check app scripts tests
+
+      - name: Run Pytest suite (unit, API, RBAC/IDOR, Hypothesis)
+        env:
+          LABRESERVE_PBKDF2_ITERATIONS: "1000"
+        run: pytest -v
