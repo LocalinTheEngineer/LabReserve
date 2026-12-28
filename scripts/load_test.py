@@ -32,6 +32,11 @@ async def run_benchmark(total_requests: int = 120) -> dict:
     status_counts: dict[str, int] = {}
 
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+        login_resp = await client.post(
+            "/api/v1/auth/login",
+            json={"email": "ogrenci.a@example.edu.tr", "password": "OgrenciA!2027"},
+        )
+        auth_headers = {"Authorization": f"Bearer {login_resp.json()['access_token']}"}
         for i in range(total_requests):
             t0 = time.perf_counter()
             if i % 3 == 0:
@@ -48,7 +53,7 @@ async def run_benchmark(total_requests: int = 120) -> dict:
                         "end_time": slot_end.isoformat(),
                         "purpose": f"Load test #{i}",
                     },
-                    headers={"Idempotency-Key": f"load-key-{i}"},
+                    headers={**auth_headers, "Idempotency-Key": f"load-key-{i}"},
                 )
             else:
                 # Deliberate idempotent replay of previous write
@@ -63,7 +68,7 @@ async def run_benchmark(total_requests: int = 120) -> dict:
                         "end_time": slot_end.isoformat(),
                         "purpose": f"Load test #{i - 1}",
                     },
-                    headers={"Idempotency-Key": f"load-key-{i - 1}"},
+                    headers={**auth_headers, "Idempotency-Key": f"load-key-{i - 1}"},
                 )
             elapsed_ms = (time.perf_counter() - t0) * 1000.0
             latencies_ms.append(elapsed_ms)
