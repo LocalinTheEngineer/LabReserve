@@ -126,7 +126,8 @@ def test_backward_compatible_v1_to_v2_migration(tmp_path: Path) -> None:
         """
     )
 
-    applied_v2 = apply_migrations(conn)
+    # Pin target to v002 so later migrations (e.g. v003 auth, Member B) do not change this check.
+    applied_v2 = apply_migrations(conn, target_version="v002_add_purpose_and_checkin")
     assert applied_v2 == ["v002_add_purpose_and_checkin"]
     assert get_applied_versions(conn) == ["v001_initial", "v002_add_purpose_and_checkin"]
 
