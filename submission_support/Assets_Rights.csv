@@ -10,3 +10,6 @@ Varlik_Adi,Tur,Kaynak_URL,Uretici,Lisans,Izin_Riza,Degisiklik,Yeniden_Dagitim
 "Ruff",Arac,"https://docs.astral.sh/ruff/","Astral Software","MIT","Acik lisans","Degistirilmedi","Bagimlilik (requirements.txt)"
 "Matplotlib",Kutuphane,"https://matplotlib.org/","Matplotlib Development Team","PSF-based","Acik lisans","Yalnizca grafik uretiminde kullanildi","Bagimlilik"
 "SQLite 3",Veritabani,"https://www.sqlite.org/","SQLite Consortium","Public Domain","Acik lisans","Python stdlib uzerinden kullanildi","Evet (Python icinde gomulu)"
+"Hypothesis",Kutuphane,"https://hypothesis.readthedocs.io/","David R. MacIver & contributors","MPL-2.0","Acik lisans","Degistirilmedi","Bagimlilik (requirements.txt)"
+"mutation_results.json ve owasp_wstg_checklist.md",Veri/Belge,"Yerel calistirma ciktisi","Grup uyeleri (Uye B)","Proje ciktisi","Gerekmez","Yerel mutasyon betigi ve WSTG kontrolu ile uretildi","Evet"
+
