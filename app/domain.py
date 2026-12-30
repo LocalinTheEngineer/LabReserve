@@ -50,6 +50,28 @@ class NotFoundError(DomainError):
         super().__init__(code=code, message=message, status_code=404)
 
 
+class AuthenticationError(DomainError):
+    """401: missing/invalid/expired credentials (Week 9)."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(code=code, message=message, status_code=401)
+
+
+class ForbiddenError(DomainError):
+    """403: authenticated but not allowed (RBAC / ownership-IDOR) (Week 9)."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(code=code, message=message, status_code=403)
+
+
+class TooManyRequestsError(DomainError):
+    """429: brute-force protection on login (Week 9)."""
+
+    def __init__(self, code: str, message: str, retry_after_seconds: int = 60) -> None:
+        super().__init__(code=code, message=message, status_code=429)
+        self.retry_after_seconds = retry_after_seconds
+
+
 def ensure_utc(dt: datetime) -> datetime:
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)

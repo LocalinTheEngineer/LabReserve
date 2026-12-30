@@ -13,6 +13,7 @@ from app.config import Settings
 from app.db import immediate_transaction
 from app.domain import (
     ConflictError,
+    ForbiddenError,
     NotFoundError,
     ReservationStatus,
     ValidationRuleError,
@@ -50,12 +51,23 @@ class ReservationService:
         end_time: datetime,
         purpose: str = "Genel Calisma",
         idempotency_key: str | None = None,
+        actor_user_id: int | None = None,
     ) -> tuple[dict[str, Any], int, bool]:
         """Create a reservation atomically.
+
+        ``actor_user_id`` (Week 9): when given, a student may only create
+        reservations for themselves; an admin may create on behalf of others.
 
         Returns: (response_body, status_code, is_idempotent_replay)
         """
         now = self.clock.now()
+        if actor_user_id is not None and actor_user_id != user_id:
+            actor = self.repo.get_user(actor_user_id)
+            if actor is None or actor["role"] != "admin":
+                raise ForbiddenError(
+                    "CANNOT_RESERVE_FOR_OTHER_USER",
+                    "Ogrenciler yalnizca kendi adlarina rezervasyon olusturabilir.",
+                )
         start_utc, end_utc = validate_reservation_window(
             start_time=start_time,
             end_time=end_time,
@@ -129,7 +141,7 @@ class ReservationService:
             )
 
             self.repo.record_audit(
-                actor_user_id=user_id,
+                actor_user_id=actor_user_id if actor_user_id is not None else user_id,
                 action="reservation.created",
                 entity_type="reservation",
                 entity_id=str(created["id"]),
@@ -149,51 +161,92 @@ class ReservationService:
 
         return created, 201, False
 
-    def cancel_reservation(self, reservation_id: int, actor_user_id: int) -> dict[str, Any]:
-        now = self.clock.now()
-        with immediate_transaction(self.conn):
-            res = self.repo.get_reservation(reservation_id)
-            if res is None:
-                raise NotFoundError("RESERVATION_NOT_FOUND", "Rezervasyon bulunamadi.")
-            current_status = ReservationStatus(res["status"])
-            assert_transition_allowed(current_status, ReservationStatus.CANCELLED)
-            updated = self.repo.update_status(
-                reservation_id=reservation_id,
-                new_status=ReservationStatus.CANCELLED.value,
-                now_iso=now.isoformat(),
+    # ------------------------------------------------------------------
+    # Authorization helpers (Week 9 - Member B)
+    # ------------------------------------------------------------------
+    def _require_owner_or_admin(self, reservation: dict[str, Any], actor_user_id: int) -> dict[str, Any]:
+        """Object-level authorization (OWASP API1:2023 BOLA / IDOR).
+
+        A student may only act on their own reservation; an admin may act on any.
+        """
+        actor = self.repo.get_user(actor_user_id)
+        if actor is None:
+            raise ForbiddenError("ACTOR_NOT_FOUND", "Islemi yapan kullanici bulunamadi.")
+        if actor["role"] != "admin" and reservation["user_id"] != actor_user_id:
+            raise ForbiddenError(
+                "NOT_RESERVATION_OWNER",
+                "Bu rezervasyon size ait degil; yalnizca sahibi veya admin islem yapabilir.",
             )
+        return actor
+
+    def _audit_denied(self, actor_user_id: int, action: str, reservation_id: int, code: str) -> None:
+        """Persist denied attempts after the main transaction has rolled back."""
+        with immediate_transaction(self.conn):
             self.repo.record_audit(
                 actor_user_id=actor_user_id,
-                action="reservation.cancelled",
+                action="authz.denied",
                 entity_type="reservation",
                 entity_id=str(reservation_id),
-                details={"previous_status": current_status.value},
-                now_iso=now.isoformat(),
+                details={"attempted_action": action, "reason": code},
+                now_iso=self.clock.now().isoformat(),
             )
+        self.metrics.record_event("authz_denied")
+
+    def cancel_reservation(self, reservation_id: int, actor_user_id: int) -> dict[str, Any]:
+        now = self.clock.now()
+        try:
+            with immediate_transaction(self.conn):
+                res = self.repo.get_reservation(reservation_id)
+                if res is None:
+                    raise NotFoundError("RESERVATION_NOT_FOUND", "Rezervasyon bulunamadi.")
+                self._require_owner_or_admin(res, actor_user_id)
+                current_status = ReservationStatus(res["status"])
+                assert_transition_allowed(current_status, ReservationStatus.CANCELLED)
+                updated = self.repo.update_status(
+                    reservation_id=reservation_id,
+                    new_status=ReservationStatus.CANCELLED.value,
+                    now_iso=now.isoformat(),
+                )
+                self.repo.record_audit(
+                    actor_user_id=actor_user_id,
+                    action="reservation.cancelled",
+                    entity_type="reservation",
+                    entity_id=str(reservation_id),
+                    details={"previous_status": current_status.value, "owner_user_id": res["user_id"]},
+                    now_iso=now.isoformat(),
+                )
+        except ForbiddenError as exc:
+            self._audit_denied(actor_user_id, "reservation.cancel", reservation_id, exc.code)
+            raise
         return updated
 
     def check_in(self, reservation_id: int, actor_user_id: int) -> dict[str, Any]:
         now = self.clock.now()
-        with immediate_transaction(self.conn):
-            res = self.repo.get_reservation(reservation_id)
-            if res is None:
-                raise NotFoundError("RESERVATION_NOT_FOUND", "Rezervasyon bulunamadi.")
-            current_status = ReservationStatus(res["status"])
-            assert_transition_allowed(current_status, ReservationStatus.CHECKED_IN)
-            updated = self.repo.update_status(
-                reservation_id=reservation_id,
-                new_status=ReservationStatus.CHECKED_IN.value,
-                now_iso=now.isoformat(),
-                checked_in_at=now.isoformat(),
-            )
-            self.repo.record_audit(
-                actor_user_id=actor_user_id,
-                action="reservation.checked_in",
-                entity_type="reservation",
-                entity_id=str(reservation_id),
-                details={"previous_status": current_status.value},
-                now_iso=now.isoformat(),
-            )
+        try:
+            with immediate_transaction(self.conn):
+                res = self.repo.get_reservation(reservation_id)
+                if res is None:
+                    raise NotFoundError("RESERVATION_NOT_FOUND", "Rezervasyon bulunamadi.")
+                self._require_owner_or_admin(res, actor_user_id)
+                current_status = ReservationStatus(res["status"])
+                assert_transition_allowed(current_status, ReservationStatus.CHECKED_IN)
+                updated = self.repo.update_status(
+                    reservation_id=reservation_id,
+                    new_status=ReservationStatus.CHECKED_IN.value,
+                    now_iso=now.isoformat(),
+                    checked_in_at=now.isoformat(),
+                )
+                self.repo.record_audit(
+                    actor_user_id=actor_user_id,
+                    action="reservation.checked_in",
+                    entity_type="reservation",
+                    entity_id=str(reservation_id),
+                    details={"previous_status": current_status.value, "owner_user_id": res["user_id"]},
+                    now_iso=now.isoformat(),
+                )
+        except ForbiddenError as exc:
+            self._audit_denied(actor_user_id, "reservation.check_in", reservation_id, exc.code)
+            raise
         return updated
 
     def run_auto_expire(self) -> int:

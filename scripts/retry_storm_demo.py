@@ -44,8 +44,15 @@ async def run_retry_comparison() -> dict:
         t0 = time.perf_counter()
 
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            login_resp = await client.post(
+                "/api/v1/auth/login",
+                json={"email": "ogrenci.a@example.edu.tr", "password": "OgrenciA!2027"},
+            )
+            auth_headers = {"Authorization": f"Bearer {login_resp.json()['access_token']}"}
             for attempt in range(1, 11):
-                headers = {"Idempotency-Key": "retry-fixed-key-001"} if mode == "with_idempotency_key" else {}
+                headers = {**auth_headers}
+                if mode == "with_idempotency_key":
+                    headers["Idempotency-Key"] = "retry-fixed-key-001"
                 resp = await client.post("/api/v1/reservations", json=payload, headers=headers)
                 key = str(resp.status_code)
                 status_counts[key] = status_counts.get(key, 0) + 1
@@ -55,7 +62,7 @@ async def run_retry_comparison() -> dict:
                     # Small bounded backoff (simulated 5ms base step capped for fast local run)
                     await asyncio.sleep(min(0.005 * attempt, 0.02))
 
-            rows_resp = await client.get("/api/v1/reservations")
+            rows_resp = await client.get("/api/v1/reservations", headers=auth_headers)
             db_row_count = len(rows_resp.json())
 
         elapsed_ms = (time.perf_counter() - t0) * 1000.0

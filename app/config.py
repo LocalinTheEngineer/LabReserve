@@ -36,6 +36,12 @@ class Settings:
     # SLO targets (Week 11)
     slo_availability_target: float = 0.99
     slo_p95_latency_ms: float = 200.0
+    # Authentication / security (Week 9 - Member B)
+    # OWASP Password Storage Cheat Sheet: PBKDF2-HMAC-SHA256 >= 600,000 iterations.
+    password_hash_iterations: int = int(os.getenv("LABRESERVE_PBKDF2_ITERATIONS", "600000"))
+    session_ttl_minutes: int = int(os.getenv("LABRESERVE_SESSION_TTL_MINUTES", "480"))
+    login_max_failures: int = int(os.getenv("LABRESERVE_LOGIN_MAX_FAILURES", "5"))
+    login_lockout_minutes: int = int(os.getenv("LABRESERVE_LOGIN_LOCKOUT_MINUTES", "15"))
 
 
 def get_settings() -> Settings:

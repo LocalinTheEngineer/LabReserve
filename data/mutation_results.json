@@ -1,0 +1,56 @@
+{
+  "total_mutants": 3,
+  "killed": 3,
+  "survived": 0,
+  "mutation_score_pct": 100.0,
+  "mutants": [
+    {
+      "id": "M1",
+      "title": "Half-open overlap boundary (< -> <=)",
+      "target": "app/domain.py",
+      "original": "return a0 < b1 and b0 < a1",
+      "mutated": "return a0 <= b1 and b0 <= a1",
+      "rationale": "Breaks touching reservations [10:00,11:00) and [11:00,12:00).",
+      "status": "KILLED",
+      "exit_code": 1,
+      "failing_test_count": 4,
+      "sample_failing_tests": [
+        "tests/test_core_reliability.py::test_half_open_intervals_allow_touching_slots",
+        "tests/test_properties.py::test_overlap_matches_minute_set_oracle - ass...",
+        "tests/test_properties.py::test_touching_intervals_never_overlap - asse...",
+        "tests/test_properties.py::test_service_never_persists_overlapping_reservations"
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "IDOR ownership check bypass",
+      "target": "app/service.py",
+      "original": "if actor[\"role\"] != \"admin\" and reservation[\"user_id\"] != actor_user_id:",
+      "mutated": "if False:  # MUTANT: ownership check disabled",
+      "rationale": "Allows any student to cancel or check-in another user's reservation.",
+      "status": "KILLED",
+      "exit_code": 1,
+      "failing_test_count": 4,
+      "sample_failing_tests": [
+        "tests/test_auth_rbac.py::test_student_cannot_cancel_another_users_reservation",
+        "tests/test_auth_rbac.py::test_student_cannot_check_in_another_users_reservation",
+        "tests/test_auth_rbac.py::test_spoofed_actor_in_body_is_ignored - asser...",
+        "tests/test_auth_rbac.py::test_denied_attempt_is_written_to_audit_log"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Minimum duration boundary (< -> <=)",
+      "target": "app/domain.py",
+      "original": "if duration_minutes < min_minutes:",
+      "mutated": "if duration_minutes <= min_minutes:",
+      "rationale": "Incorrectly rejects valid 30-minute boundary reservations.",
+      "status": "KILLED",
+      "exit_code": 1,
+      "failing_test_count": 1,
+      "sample_failing_tests": [
+        "tests/test_api_validation.py::test_duration_boundaries[30dk-alt-sinir]"
+      ]
+    }
+  ]
+}

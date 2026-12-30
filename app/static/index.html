@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabReserve – Kampüs Oda ve Ekipman Rezervasyonu</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%AC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ana içeriğe atla</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <p class="brand"><span aria-hidden="true">🔬</span> LabReserve</p>
+      <div id="session-bar" class="session-bar" hidden>
+        <span id="whoami" class="whoami"></span>
+        <button type="button" id="logout-btn" class="btn btn-secondary">Çıkış yap</button>
+      </div>
+    </div>
+    <nav id="main-nav" class="main-nav" aria-label="Ana menü" hidden>
+      <ul class="container">
+        <li><a href="#resources-section">Kaynaklar</a></li>
+        <li><a href="#create-section">Yeni rezervasyon</a></li>
+        <li><a href="#my-section">Rezervasyonlarım</a></li>
+        <li id="admin-nav-item" hidden><a href="#admin-section">Admin paneli</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="container" tabindex="-1">
+    <h1 id="page-title">Kampüs Oda ve Ekipman Rezervasyonu</h1>
+
+    <!-- Global success/info announcer for screen readers -->
+    <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ===================== LOGIN ===================== -->
+    <section id="login-section" class="card" aria-labelledby="login-title">
+      <h2 id="login-title">Giriş yap</h2>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-email">E-posta</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" required
+                 aria-describedby="login-email-hint">
+          <p id="login-email-hint" class="hint">Kurumsal e-posta adresiniz (ör. ogrenci.a@example.edu.tr)</p>
+        </div>
+        <div class="field">
+          <label for="login-password">Şifre</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password"
+                 required maxlength="128">
+        </div>
+        <button type="submit" class="btn btn-primary" id="login-submit">Giriş yap</button>
+        <div id="login-status" class="form-status" aria-live="polite"></div>
+      </form>
+      <details class="demo-creds">
+        <summary>Demo hesapları (yalnızca yerel geliştirme)</summary>
+        <ul>
+          <li>Öğrenci A: <code>ogrenci.a@example.edu.tr</code> / <code>OgrenciA!2027</code></li>
+          <li>Öğrenci B: <code>ogrenci.b@example.edu.tr</code> / <code>OgrenciB!2027</code></li>
+          <li>Admin: <code>admin@example.edu.tr</code> / <code>AdminLab!2027</code></li>
+        </ul>
+      </details>
+    </section>
+
+    <div id="app-sections" hidden>
+      <!-- ===================== RESOURCES ===================== -->
+      <section id="resources-section" class="card" aria-labelledby="resources-title" tabindex="-1">
+        <div class="section-head">
+          <h2 id="resources-title">Kaynaklar</h2>
+          <button type="button" class="btn btn-secondary" data-reload="resources" aria-label="Kaynakları yenile">Yenile</button>
+        </div>
+        <div class="region" id="resources-region" aria-busy="false">
+          <div class="state" id="resources-state"></div>
+          <table id="resources-table" hidden>
+            <caption class="sr-only">Rezerve edilebilir oda ve ekipmanlar</caption>
+            <thead>
+              <tr><th scope="col">Kod</th><th scope="col">Ad</th><th scope="col">Tür</th><th scope="col">Kapasite</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================== CREATE ===================== -->
+      <section id="create-section" class="card" aria-labelledby="create-title" tabindex="-1">
+        <h2 id="create-title">Yeni rezervasyon oluştur</h2>
+        <form id="create-form" novalidate>
+          <div class="grid-2">
+            <div class="field">
+              <label for="create-resource">Kaynak</label>
+              <select id="create-resource" name="resource_id" required>
+                <option value="">Kaynaklar yükleniyor…</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="create-purpose">Amaç <span class="hint-inline">(en fazla 120 karakter)</span></label>
+              <input id="create-purpose" name="purpose" type="text" maxlength="120" value="Genel Çalışma">
+            </div>
+            <div class="field">
+              <label for="create-start">Başlangıç</label>
+              <input id="create-start" name="start_time" type="datetime-local" required
+                     aria-describedby="duration-hint">
+            </div>
+            <div class="field">
+              <label for="create-end">Bitiş</label>
+              <input id="create-end" name="end_time" type="datetime-local" required
+                     aria-describedby="duration-hint">
+            </div>
+          </div>
+          <p id="duration-hint" class="hint">Süre en az 30 dakika, en fazla 4 saat olmalıdır. Saatler yerel saatinize göredir.</p>
+          <button type="submit" class="btn btn-primary" id="create-submit">Rezervasyon oluştur</button>
+          <div id="create-status" class="form-status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <!-- ===================== MY RESERVATIONS ===================== -->
+      <section id="my-section" class="card" aria-labelledby="my-title" tabindex="-1">
+        <div class="section-head">
+          <h2 id="my-title">Rezervasyonlarım</h2>
+          <button type="button" class="btn btn-secondary" data-reload="my" aria-label="Rezervasyonlarımı yenile">Yenile</button>
+        </div>
+        <div class="region" id="my-region" aria-busy="false">
+          <div class="state" id="my-state"></div>
+          <table id="my-table" hidden>
+            <caption class="sr-only">Size ait rezervasyonlar</caption>
+            <thead>
+              <tr><th scope="col">#</th><th scope="col">Kaynak</th><th scope="col">Başlangıç</th>
+                  <th scope="col">Bitiş</th><th scope="col">Amaç</th><th scope="col">Durum</th><th scope="col">İşlemler</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================== ADMIN ===================== -->
+      <section id="admin-section" class="card admin" aria-labelledby="admin-title" tabindex="-1" hidden>
+        <h2 id="admin-title">Admin paneli</h2>
+
+        <div class="section-head">
+          <h3 id="admin-res-title">Tüm rezervasyonlar</h3>
+          <button type="button" class="btn btn-secondary" data-reload="admin-res" aria-label="Tüm rezervasyonları yenile">Yenile</button>
+        </div>
+        <div class="region" id="admin-res-region" aria-busy="false">
+          <div class="state" id="admin-res-state"></div>
+          <table id="admin-res-table" hidden aria-labelledby="admin-res-title">
+            <thead>
+              <tr><th scope="col">#</th><th scope="col">Kullanıcı</th><th scope="col">Kaynak</th><th scope="col">Başlangıç</th>
+                  <th scope="col">Bitiş</th><th scope="col">Durum</th><th scope="col">İşlemler</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="section-head">
+          <h3 id="admin-audit-title">Denetim kayıtları (audit_logs)</h3>
+          <button type="button" class="btn btn-secondary" data-reload="admin-audit" aria-label="Denetim kayıtlarını yenile">Yenile</button>
+        </div>
+        <div class="region" id="admin-audit-region" aria-busy="false">
+          <div class="state" id="admin-audit-state"></div>
+          <div class="table-scroll">
+            <table id="admin-audit-table" hidden aria-labelledby="admin-audit-title">
+              <thead>
+                <tr><th scope="col">#</th><th scope="col">Zaman</th><th scope="col">Aktör</th><th scope="col">Eylem</th>
+                    <th scope="col">Varlık</th><th scope="col">Ayrıntı</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h3 id="admin-users-title">Kullanıcılar</h3>
+          <button type="button" class="btn btn-secondary" data-reload="admin-users" aria-label="Kullanıcıları yenile">Yenile</button>
+        </div>
+        <div class="region" id="admin-users-region" aria-busy="false">
+          <div class="state" id="admin-users-state"></div>
+          <table id="admin-users-table" hidden aria-labelledby="admin-users-title">
+            <thead>
+              <tr><th scope="col">#</th><th scope="col">Öğrenci No</th><th scope="col">Ad Soyad</th>
+                  <th scope="col">E-posta</th><th scope="col">Rol</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p class="container">LabReserve · Yazılım Mühendisliği (1555032) · 2026-2027 Güz</p>
+  </footer>
+</body>
+</html>

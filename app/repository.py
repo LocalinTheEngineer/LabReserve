@@ -226,3 +226,83 @@ class ReservationRepository:
                 now_iso,
             ),
         )
+
+    # ------------------------------------------------------------------
+    # Authentication / sessions / audit (Week 9 - Member B)
+    # ------------------------------------------------------------------
+    def has_password_column(self) -> bool:
+        cols = self.conn.execute("PRAGMA table_info(users);").fetchall()
+        return any(col["name"] == "password_hash" for col in cols)
+
+    def get_user_auth_by_email(self, email: str) -> dict[str, Any] | None:
+        """Only place where password_hash leaves the DB; never serialize this dict."""
+        row = self.conn.execute(
+            """
+            SELECT id, student_no, full_name, email, role, password_hash
+            FROM users WHERE lower(email) = lower(?);
+            """,
+            (email,),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def set_password_hash(self, user_id: int, password_hash: str) -> None:
+        self.conn.execute(
+            "UPDATE users SET password_hash = ? WHERE id = ?;",
+            (password_hash, user_id),
+        )
+
+    def create_session(self, token_hash: str, user_id: int, now_iso: str, expires_iso: str) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO auth_sessions (token_hash, user_id, created_at, expires_at)
+            VALUES (?, ?, ?, ?);
+            """,
+            (token_hash, user_id, now_iso, expires_iso),
+        )
+
+    def get_session_user(self, token_hash: str, now_iso: str) -> dict[str, Any] | None:
+        row = self.conn.execute(
+            """
+            SELECT u.id, u.student_no, u.full_name, u.email, u.role, s.expires_at
+            FROM auth_sessions s
+            JOIN users u ON u.id = s.user_id
+            WHERE s.token_hash = ?
+              AND s.revoked_at IS NULL
+              AND s.expires_at > ?;
+            """,
+            (token_hash, now_iso),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def revoke_session(self, token_hash: str, now_iso: str) -> int:
+        cursor = self.conn.execute(
+            "UPDATE auth_sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL;",
+            (now_iso, token_hash),
+        )
+        return cursor.rowcount
+
+    def list_audit_logs(
+        self, limit: int = 100, offset: int = 0, action: str | None = None
+    ) -> list[dict[str, Any]]:
+        params: list[Any] = []
+        where_sql = ""
+        if action:
+            where_sql = "WHERE action = ?"
+            params.append(action)
+        params.extend([limit, offset])
+        rows = self.conn.execute(
+            f"""
+            SELECT id, actor_user_id, action, entity_type, entity_id, details_json, created_at
+            FROM audit_logs {where_sql}
+            ORDER BY id DESC
+            LIMIT ? OFFSET ?;
+            """,
+            tuple(params),
+        ).fetchall()
+        result = []
+        for row in rows:
+            item = dict(row)
+            item["details"] = json.loads(item.pop("details_json") or "{}")
+            result.append(item)
+        return result
+

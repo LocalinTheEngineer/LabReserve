@@ -48,6 +48,12 @@ async def run_resource_comparison() -> dict:
     iterations = 50
 
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+        login_resp = await client.post(
+            "/api/v1/auth/login",
+            json={"email": "ogrenci.a@example.edu.tr", "password": "OgrenciA!2027"},
+        )
+        auth_headers = {"Authorization": f"Bearer {login_resp.json()['access_token']}"}
+
         read_res = await measure_task(
             "GET /api/v1/resources",
             iterations,
@@ -66,7 +72,7 @@ async def run_resource_comparison() -> dict:
                     "end_time": e.isoformat(),
                     "purpose": f"Resource check #{i}",
                 },
-                headers={"Idempotency-Key": f"res-new-{i}"},
+                headers={**auth_headers, "Idempotency-Key": f"res-new-{i}"},
             )
 
         write_res = await measure_task("POST /api/v1/reservations (new write)", iterations, create_new)
@@ -84,7 +90,7 @@ async def run_resource_comparison() -> dict:
                     "end_time": e0.isoformat(),
                     "purpose": "Resource check #0",
                 },
-                headers={"Idempotency-Key": "res-new-0"},
+                headers={**auth_headers, "Idempotency-Key": "res-new-0"},
             )
 
         replay_res = await measure_task(

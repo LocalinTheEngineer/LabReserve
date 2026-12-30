@@ -16,3 +16,9 @@
   1. Oncelikle `ENABLE_PURPOSE_FIELD=false` ile ozellik bayragi kapatilir (veri kaybi yok).
   2. SQLite tablo yedegi (`data/labreserve.db.bak`) geri yuklenir veya `v002` sutunlarini icermeyen yedek semaya donulur.
 - Not: Uretimde SQLite yerine PostgreSQL kullanilirsa expand-and-contract (genislet-ve-daralt) stratejisi onerilir.
+
+## v002 -> v003 Gecisi (Hafta 9: Kimlik Dogrulama ve Oturumlar - Uye B)
+- `users` tablosuna `password_hash TEXT` (NULL izinli) sutunu eklenir; mevcut v001/v002 kullanici satirlari bozulmaz.
+- `auth_sessions` tablosu yalnizca oturum token'larinin `SHA-256` ozetini (`token_hash`) ve son kullanma/iptal zamanlarini saklar.
+- `audit_logs(created_at)` indeksi admin denetim kaydi sorgularini hizlandirir.
+
