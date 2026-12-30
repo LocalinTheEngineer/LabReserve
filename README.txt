@@ -1,10 +1,10 @@
 LabReserve - Kampus Oda ve Ekipman Rezervasyon Sistemi
 Mersin Universitesi | Yazilim Muhendisligi (1555032) | 2026-2027 Guz
 
-GRUP UYELERI (Uye B ad-soyad/numara teslim oncesi doldurulacak)
+GRUP UYELERI
 - Uye A: Cem Ali Akgul - 24220030048 -> Cekirdek mimari, DB + sema gecisi (v1->v2),
   rezervasyon is kurallari, eszamanlilik/idempotency, log/metrik/yuk testi.
-- Uye B: [Ad Soyad - Ogrenci No] -> Auth/RBAC/IDOR ve guvenlik sertlestirme (v3),
+- Uye B: Halil Baran AKBULUT - 24220030072 -> Auth/RBAC/IDOR ve guvenlik sertlestirme (v3),
   erisilebilir web arayuzu (4 durum + ARIA), kapsamli testler (pytest/hypothesis/mutasyon),
   GitHub Actions CI.
 

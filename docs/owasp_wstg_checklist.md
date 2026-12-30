@@ -1,6 +1,6 @@
 # LabReserve — OWASP Web Security Testing Guide (WSTG) Kontrol Tablosu
 
-**Kapsam:** Hafta 9 (Güvenlik, Mahremiyet ve Bağımlılıklar) — Üye B (`feat/auth-ui-ci`)  
+**Kapsam:** Hafta 9 (Güvenlik, Mahremiyet ve Bağımlılıklar) — Üye B: Halil Baran AKBULUT (24220030072) (`feat/auth-ui-ci`)  
 **Referans:** OWASP Web Security Testing Guide (WSTG v4.2) ve OWASP API Security Top 10 (2023)
 
 | WSTG Kodu | Kontrol Başlığı | LabReserve Uygulaması | İlgili Dosya / Uç Nokta | Doğrulama Testi | Durum |
